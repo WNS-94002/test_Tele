@@ -1,443 +1,271 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>บันทึกงานซ่อมบำรุง — ITH</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg:#0f1117; --surface:#181c27; --surface2:#1e2333;
-  --border:#2a3045; --border-h:#4a6fa5;
-  --accent:#4a90d9; --accent2:#e8b84b;
-  --text:#e8eaf0; --muted:#7a8299; --dim:#4a5268;
-  --ok:#3dba7a; --err:#e05c5c;
-  --font:'IBM Plex Sans Thai',sans-serif; --mono:'IBM Plex Mono',monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:36px 16px 60px}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(74,112,213,.13) 0%,transparent 60%);pointer-events:none}
-.wrap{width:100%;max-width:700px;display:flex;flex-direction:column;gap:16px}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conveyor Belt Dashboard — Italianthai Hongsa</title>
 
-/* info */
-.info-box{background:rgba(74,144,217,.08);border:1px solid rgba(74,144,217,.3);border-radius:10px;padding:12px 16px;font-size:12.5px;color:var(--muted);line-height:1.7}
-.info-box strong{color:var(--accent);font-weight:500}
-.steps{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.step{background:rgba(74,144,217,.12);border:1px solid rgba(74,144,217,.25);border-radius:7px;padding:6px 12px;font-size:11.5px;color:var(--accent);display:flex;align-items:center;gap:6px}
-.step-num{background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-/* card */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.5)}
-.header{padding:26px 32px 22px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--surface2),var(--surface));position:relative;overflow:hidden}
-.header::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(74,144,217,.14) 0%,transparent 70%);border-radius:50%}
-.htag{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.htag::before{content:'';width:20px;height:1px;background:var(--accent);opacity:.6}
-.header h1{font-size:21px;font-weight:600;letter-spacing:-.02em}
-.header p{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:300}
-.fbody{padding:28px 32px;display:flex;flex-direction:column;gap:22px}
-.sec-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:11px;padding-bottom:7px;border-bottom:1px solid var(--border)}
-.fgroup{display:flex;flex-direction:column;gap:14px}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{display:flex;flex-direction:column;gap:6px}
-label{font-size:11.5px;font-weight:500;color:var(--muted)}
-label .req{color:var(--accent2);margin-left:3px}
-select,input[type="datetime-local"],textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font);font-size:13.5px;padding:9px 13px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
-select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%234a5268' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
-select:focus,input:focus,textarea:focus{border-color:var(--border-h);box-shadow:0 0 0 3px rgba(74,112,213,.12);background:#141820}
-select:disabled{opacity:.4;cursor:not-allowed}
-textarea{resize:vertical;min-height:96px;line-height:1.6}
-.drange{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-.dsep{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
-option{background:#1e2333;color:var(--text)}
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
-/* footer */
-.foot{padding:18px 32px 26px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px}
-.smsg{font-size:11.5px;color:var(--dim);font-family:var(--mono)}
-.btn{background:var(--accent);color:white;border:none;border-radius:8px;padding:10px 26px;font-family:var(--font);font-size:13.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(74,144,217,.3);transition:background .2s,transform .1s}
-.btn:hover{background:#5b9fe6}
-.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none}
-.btn.loading .spin{display:block}
-.btn.loading .btxt{opacity:.6}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* overlay */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center}
-.overlay.show{display:flex}
-.ov-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;max-width:460px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.6);max-height:85vh;overflow-y:auto}
-.ov-card h3{font-size:15px;font-weight:600;margin-bottom:16px}
-.ov-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
-.ov-row:last-child{border:none}
-.ov-key{color:var(--muted);flex-shrink:0;margin-right:12px}
-.ov-val{color:var(--text);font-weight:500;text-align:right;word-break:break-word}
-.ov-btns{display:flex;gap:10px;margin-top:18px}
-.ov-cancel{flex:1;padding:9px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:var(--font);font-size:13px;cursor:pointer;transition:border-color .2s}
-.ov-cancel:hover{border-color:var(--muted)}
-.ov-send{flex:2;padding:9px;background:var(--accent);border:none;border-radius:8px;color:white;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:background .2s}
-.ov-send:hover{background:#5b9fe6}
-
-/* upload */
-.upload-area{border:1.5px dashed var(--border);border-radius:10px;padding:20px;text-align:center;cursor:pointer;background:var(--bg);position:relative;transition:border-color .2s,background .2s}
-.upload-area:hover{border-color:var(--border-h);background:rgba(74,112,213,.04)}
-.upload-area.drag-over{border-color:var(--accent);background:rgba(74,112,213,.08)}
-.upload-area input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.upload-icon{width:34px;height:34px;margin:0 auto 9px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center}
-.upload-area p{font-size:12.5px;color:var(--muted);line-height:1.5}
-.upload-area p strong{color:var(--accent);font-weight:500}
-.upload-area small{font-size:11px;color:var(--dim);margin-top:3px;display:block}
-.prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px;margin-top:10px}
-.prev-item{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
-.prev-item img{width:100%;height:100%;object-fit:cover}
-.prev-item .rm{position:absolute;top:2px;right:2px;width:17px;height:17px;background:rgba(0,0,0,.7);border:none;border-radius:50%;color:white;cursor:pointer;font-size:10px;opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
-.prev-item:hover .rm{opacity:1}
-
-/* toast */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 18px;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:90vw;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.ok{border-color:var(--ok);color:var(--ok)}
-.toast.err{border-color:var(--err);color:var(--err)}
-
-@media(max-width:480px){
-  .fbody{padding:20px 18px}
-  .header{padding:20px 18px 18px}
-  .foot{padding:14px 18px 22px;flex-direction:column-reverse;align-items:stretch}
-  .btn{justify-content:center}
-  .frow{grid-template-columns:1fr}
-  .drange{grid-template-columns:1fr}
-  .dsep{display:none}
-  .steps{flex-direction:column}
-}
-</style>
+  <!-- Dashboard Styles -->
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
 
-  <div class="info-box">
-    <strong>วิธีการทำงาน:</strong> กรอกข้อมูลในฟอร์มนี้ แล้วกด <strong>ตรวจสอบ &amp; ส่ง</strong><br>
-    ระบบจะเปิดหน้า Apps Script แล้วกรอกข้อมูลให้อัตโนมัติ จากนั้นกดปุ่ม <strong>"ส่งรายงาน"</strong> ในหน้านั้น
-    <div class="steps">
-      <div class="step"><div class="step-num">1</div>กรอกฟอร์มนี้</div>
-      <div class="step"><div class="step-num">2</div>กด "ตรวจสอบ &amp; ส่ง"</div>
-      <div class="step"><div class="step-num">3</div>หน้า Apps Script เปิดขึ้น (อนุญาต Popup)</div>
-      <div class="step"><div class="step-num">4</div>กด "ส่งรายงาน" ในหน้านั้น</div>
-    </div>
-  </div>
+<!-- ════════════════════════════════════════════
+     LOGIN SCREEN
+     Credentials fetched from Google Sheets
+     (Sheet: Password, gid=361151714, col A=User, col B=Pass)
+     ════════════════════════════════════════════ -->
+<div id="loginScreen" style="
+  position:fixed;inset:0;z-index:9999;
+  background:#0d0f14;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Sarabun',sans-serif;">
 
-  <div class="card">
-    <div class="header">
-      <div class="htag">Maintenance Report</div>
-      <h1>บันทึกการปฏิบัติงาน</h1>
-      <p>Italian Thai Hongsa — กรอกข้อมูลให้ครบถ้วนก่อนกด ตรวจสอบ &amp; ส่ง</p>
-    </div>
+  <div style="
+    background:#13161e;
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:18px;
+    padding:40px 44px;
+    width:100%;max-width:400px;
+    box-shadow:0 24px 64px rgba(0,0,0,0.6);
+    position:relative;overflow:hidden;">
 
-    <div class="fbody">
+    <!-- top accent gradient line -->
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f07c1f,#3b9ede);"></div>
 
+    <!-- Logo + Title -->
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none"
+           style="flex-shrink:0;border-radius:12px;border:1px solid rgba(240,124,31,0.4);">
+        <rect width="52" height="52" rx="12" fill="rgba(240,124,31,0.13)"/>
+        <rect x="6" y="22" width="40" height="8" rx="4" fill="#f07c1f" opacity="0.85"/>
+        <line x1="13" y1="22" x2="13" y2="30" stroke="rgba(0,0,0,0.25)" stroke-width="1.2"/>
+        <line x1="20" y1="22" x2="20" y2="30" stroke="rgba(0,0,0,0.25)" stroke-width="1.2"/>
+        <line x1="27" y1="22" x2="27" y2="30" stroke="rgba(0,0,0,0.25)" stroke-width="1.2"/>
+        <line x1="34" y1="22" x2="34" y2="30" stroke="rgba(0,0,0,0.25)" stroke-width="1.2"/>
+        <circle cx="10" cy="26" r="6.5" fill="#0d0f14" stroke="#f07c1f" stroke-width="2"/>
+        <circle cx="10" cy="26" r="2.5" fill="#f07c1f" opacity="0.7"/>
+        <circle cx="42" cy="26" r="6.5" fill="#0d0f14" stroke="#f07c1f" stroke-width="2"/>
+        <circle cx="42" cy="26" r="2.5" fill="#f07c1f" opacity="0.7"/>
+        <rect x="19" y="14" width="10" height="8" rx="1.5" fill="#3b9ede" opacity="0.9"/>
+        <line x1="24" y1="14" x2="24" y2="22" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <line x1="19" y1="18" x2="29" y2="18" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <polyline points="32,17 37,20 32,23" fill="none" stroke="#f07c1f"
+                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+      </svg>
       <div>
-        <div class="sec-label">ข้อมูลทั่วไป</div>
-        <div class="fgroup">
-          <div class="frow">
-            <div class="field">
-              <label>ชุดปฏิบัติงาน <span class="req">*</span></label>
-              <select id="workSet">
-                <option value="">— เลือกชุด —</option>
-                <option>ชุด Oiler</option>
-                <option>ชุด Welder</option>
-                <option>ชุด Conveyor &amp; Ider</option>
-                <option>ชุด Crusher</option>
-                <option>ชุด Bucket Wheel</option>
-                <option>ชุด Belting</option>
-                <option>ชุด Sperader</option>
-                <option>ชุด Mechanic Shift</option>
-                <option>ชุด Component</option>
-                <option>ชุด High Voltage</option>
-                <option>ชุด Low Voltage</option>
-                <option>ชุด Electric Conveyor</option>
-                <option>ชุด Oparation (A)</option>
-                <option>ชุด Oparation (B)</option>
-                <option>ชุด Cleaner</option>
-                <option>ชุดแม่เมาะ Extra Line</option>
-                <option>EN : Engineer</option>
-                <option>Office CV</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>ผู้รายงาน <span class="req">*</span></label>
-              <select id="reporter" disabled>
-                <option value="">— เลือกชุดก่อน —</option>
-              </select>
-            </div>
-          </div>
-          <div class="frow">
-            <div class="field">
-              <label>ประเภทงาน <span class="req">*</span></label>
-              <select id="jobType">
-                <option value="">— เลือกประเภท —</option>
-                <option>PM บำรุงรักษา</option>
-                <option>BM ซ่อมด่วน</option>
-                <option>CM ปรับปรุงเพิ่มประสิทธิภาพ</option>
-                <option>Relocate &amp; Shift line</option>
-                <option>โครงการตาวิเศษ</option>
-                <option>งานซ่อมฟัน BWE</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>สถานที่ <span class="req">*</span></label>
-              <select id="location">
-                <option value="">— เลือกสถานที่ —</option>
-                <option>Line S1</option><option>Line S2C</option><option>Line S2B</option>
-                <option>Line S2A</option><option>Line S2</option><option>Line S3</option>
-                <option>Line S4</option><option>Line S5</option><option>Line C1</option>
-                <option>Line C2</option><option>Line B1</option><option>Line B2</option>
-                <option>Line B3</option><option>Spreader</option><option>Traipercar</option>
-                <option>Bucket wheel 1</option><option>Belt wagon 1</option>
-                <option>Bucket wheel 2</option><option>Belt wagon 2</option>
-                <option>Crusher 1</option><option>Crusher 2</option><option>Crusher 3</option>
-                <option>Crusher 4</option><option>Yard 7</option><option>Yard 8</option>
-                <option>Yard 9</option><option>Workshop CV</option><option>Office CV</option>
-                <option>อื่น ๆ</option>
-              </select>
-            </div>
-          </div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;color:#eef0f5;text-transform:uppercase;">
+          Conveyor Belt <span style="color:#f07c1f;">Dashboard</span>
         </div>
+        <div style="font-size:11px;color:#545968;margin-top:2px;letter-spacing:0.5px;">Italianthai Hongsa</div>
       </div>
-
-      <div>
-        <div class="sec-label">ระยะเวลาดำเนินงาน</div>
-        <div class="field">
-          <label>ช่วงเวลา <span class="req">*</span></label>
-          <div class="drange">
-            <input type="datetime-local" id="startDateTime">
-            <span class="dsep">→ ถึง</span>
-            <input type="datetime-local" id="endDateTime">
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="sec-label">รายละเอียดงาน</div>
-        <div class="field">
-          <label>รายละเอียดการปฏิบัติงาน <span class="req">*</span></label>
-          <textarea id="detail" placeholder="อธิบายรายละเอียดงานที่ดำเนินการ..."></textarea>
-        </div>
-      </div>
-
-      <div>
-        <div class="sec-label">แนบรูปภาพ</div>
-        <div class="field">
-          <label>รูปภาพประกอบ <span class="req">*</span> (JPG/PNG ไม่เกิน 5MB/ไฟล์)</label>
-          <div class="upload-area" id="dropZone">
-            <input type="file" id="fileInput" accept="image/png,image/jpeg" multiple onchange="handleFiles(this.files)">
-            <div class="upload-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-            </div>
-            <p><strong>คลิกเพื่อเลือกไฟล์</strong> หรือลากวางที่นี่</p>
-            <small>รองรับ JPG, PNG เท่านั้น — สูงสุด 5MB ต่อไฟล์</small>
-          </div>
-          <div class="prev-grid" id="prevGrid"></div>
-        </div>
-      </div>
-
     </div>
 
-    <div class="foot">
-      <div class="smsg" id="smsg">พร้อมส่งข้อมูล</div>
-      <button class="btn" id="submitBtn" onclick="doPreview()">
-        <div class="spin"></div>
-        <span class="btxt">ตรวจสอบ &amp; ส่ง</span>
-      </button>
+    <!-- Username -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:11px;color:#545968;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Username</div>
+      <input id="loginUser" type="text" placeholder="Enter username" autocomplete="username"
+        style="width:100%;padding:10px 14px;background:#0d0f14;border:1px solid rgba(255,255,255,0.1);
+               border-radius:8px;color:#eef0f5;font-family:'Sarabun',sans-serif;font-size:14px;
+               outline:none;transition:border-color .2s;"
+        onfocus="this.style.borderColor='rgba(240,124,31,0.5)'"
+        onblur="this.style.borderColor='rgba(255,255,255,0.1)'"
+        onkeydown="if(event.key==='Enter') document.getElementById('loginPass').focus()">
     </div>
-  </div>
 
-</div><!-- /wrap -->
-
-<!-- Preview Overlay -->
-<div class="overlay" id="overlay">
-  <div class="ov-card">
-    <h3>ตรวจสอบข้อมูลก่อนส่ง</h3>
-    <div id="ovRows"></div>
-    <div class="ov-btns">
-      <button class="ov-cancel" onclick="closeOv()">← แก้ไข</button>
-      <button class="ov-send" onclick="doSubmit()">ยืนยัน — เปิดหน้า Apps Script</button>
+    <!-- Password -->
+    <div style="margin-bottom:24px;">
+      <div style="font-size:11px;color:#545968;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Password</div>
+      <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password"
+        style="width:100%;padding:10px 14px;background:#0d0f14;border:1px solid rgba(255,255,255,0.1);
+               border-radius:8px;color:#eef0f5;font-family:'Sarabun',sans-serif;font-size:14px;
+               outline:none;transition:border-color .2s;"
+        onfocus="this.style.borderColor='rgba(240,124,31,0.5)'"
+        onblur="this.style.borderColor='rgba(255,255,255,0.1)'"
+        onkeydown="if(event.key==='Enter') doLogin()">
     </div>
+
+    <!-- Login button -->
+    <button onclick="doLogin()" id="loginBtn"
+      style="width:100%;padding:12px;background:linear-gradient(135deg,#f07c1f,#d4660f);
+             border:none;border-radius:8px;color:#fff;
+             font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;
+             letter-spacing:1px;cursor:pointer;text-transform:uppercase;transition:opacity .2s;">
+      LOGIN
+    </button>
+
+    <div id="loginErr"  style="margin-top:12px;font-size:12px;color:#e74c3c;text-align:center;display:none;"></div>
+    <div id="loginLoad" style="margin-top:12px;font-size:11px;color:#545968;text-align:center;display:none;">กำลังตรวจสอบ...</div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
 
-<script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiP7qSGu2yEkCphJOmmKQQ-8usV3u20ltIk_ZxNxsybHfjX0J5QXS5_8WUh2-m2uC4oA/exec';
+<!-- ════════════════════════════════════════════
+     DASHBOARD APP
+     ════════════════════════════════════════════ -->
+<div class="app">
 
-// ── ข้อมูลผู้รายงาน (ดึงจาก source จริง) ──
-const reporterData = {
-  "ชุด Oiler":["นายบรรเจิด  วงศ์เรือน","นายธีระวัฒน์  ยศพรม","ຕູ່ ສະກຸນທອງ","ເລ່ ສຸພາລັກ","ຕິກ  ຈັນດາລາ","ຫວິດ  ມວນລະຈຶິດ","ດາວວອນ ສີດວງຈັນ","นายช่างสุรัตน์ อับดุลเลาะ"],
-  "ชุด Welder":["นายวรรณเรศ  แสนดี","นายพนัส  อินทร์ใจดี","ลี จันทะวง","คำกอน เพ็งพะจัน","ทองวัน ทองมะนีจัน","ปะดิด วิไลเสิม","เกม สายผืวพัน","สมพง รอตะกุน","คำพัน แสงอำพอน","อำไพ คำสีสุพา","วันดี วิไลสาน","สีวอน ดวงบุผา"],
-  "ชุด Conveyor & Ider":["นายสมชาย  ลุงเป้า","เขียน  ส้อยไชยะรวม","สักน้อย  วิละมน","ทอน  สะกุนทอง","สอนใจ  สะกุนทอง","พอนไช  สุนาเคน","ไป่  อ่อนสีเมือง","แอ็ด  จำปาสัก","นก  เพ็งสะหวัด","หยุ้ง  สีหาลาด","นายเพชร กุลฉิม"],
-  "ชุด Crusher":["นายชาญประสิทธิ์  เสนานุช","นายนรินทร์  ทาหลี","วง  ถงอะมาด","สีวิไล  แก้วมะนี","บุนเคน  อุ่นปะเสิด","วิด  วงวิจิด","พอนสะหวัน  สุกคอง"],
-  "ชุด Bucket Wheel":["นายจำลอง  วงค์ทอง","นายปิม แสนคำลือ","สี พันทุลัก","โอเล ไชยะลาด","ทา คำมาน","วิไล มะโนทำ","วิไลสัก มะไลลัก","คำปุ่น ปองปันยา","สายชน ไชยะลาด","บ็อบบี้ ไชชะนะ"],
-  "ชุด Belting":["นายธรรมศักดิ์  ต๊ะคำ","นายนรินทร์  ยอดกันทา","คำนวน","ทัน","แพง","หล้าลุบ  วงแสงแก้ว","สมอก  จะเลินสัก","มอดดี้  เพ็ดกิดา","โนบ่า  คำเพ็ง","สุก  วิไช"],
-  "ชุด Sperader":["นายสงกรานต์  พาชัย","นายศราวุธ  พิมพ์สอ","อ่อนสี  สีปะเสิด","พด  สีเมือง","สมหวัง  แสนคำลือ","ลังสีเสลีไช  วงสุวัน","โอพี  วงไพบุน","เจี้ยวชิน  แช่เต็น","นวน  พอนสะหวัน"],
-  "ชุด Mechanic Shift":["นายพีรวิชญ์  ยงยุทธ","ฮ่วง  พรมมะวิไล","กองสี  จันทะแก้ว","แหล้  สิงมะนี","ดา  บัวสาลี","หนานเทียน  ใจหล้า","อุดม  สันละเสิน","สมลี","สุริน  คำแก้ว","ฮ่วง  พมวิไล"],
-  "ชุด Component":["นายจักรพงษ์  คำวงค์","นายปิยพงศ์  ยะใจมูล","นายเดชา  ทายะรินทร์","วาน","สุกสะหวัน  จันเยือม","สิง","นัดทะพง  กองเพ็ง","บุน  พมมีจัน","บุนเลิด  คำแก้ว","แสงน้อย  แสนลาชา","เก้าไบ  แช่เตัน"],
-  "ชุด High Voltage":["นายดิด  สมร","คำมะนี  สิงมะนี","ทองจัน  ไชยะสิด","สีทอน  อินถาวอน","เส็ง  สีสมสัก","จันทะวี  เทบพะทอง","คำหล้า  พันลักทำ","ตาม  พวงสาลีพัน"],
-  "ชุด Low Voltage":["นายมานิตย์  แสนแสง","นายจักรินทร์  สุดพูล","เครื่อง  เมืองจินดา","ไชพาสิด  พุดทะแก้ว","ไชจะเลิน  วงสา","กุ่ยบ่า  จันจำปา","บินลี่  สีนวนจัน","ล้องจุ้น  สีเมือง"],
-  "ชุด Electric Conveyor":["นายชิงชัย  คงมั่น","นายธนากรณ์  ปาเครือ","นายอิสระพงษ์  พันแพง","นายฌาณวัฒน์  ยานะโส","นายพงษ์พิเชฐ  เนตรทิพย์","นายชัชวาลย์  คำปัน","สิด","ปอ  จะ","จันแก้ว  ดีวันนา","แจ่ม  พะสิด","บุน","สมบัด  มาสุวัน","สายลม  จันทะวง","ลือ  จะ","เอก  คำเพ็ง","เอ็ด  สีทะปันยา","สมหมาย  เกดมะนี","เทียน  สุกคองไช","อุดม  ชับหมั้น","คำแก้ว  มิ่งสะหมอน","แอ  จิดตะวง","คำพัน  สีทะปันยา","เบี้ย  สาลีพม"],
-  "ชุด Oparation (A)":["นายศรายุธ  แปงแก้ว","นายชัยรัตน์  นิยมพงษ์วิรัตน์","อินแก้ว  จันถาวอน","ลินทอง  วิละมน","วาด  อาสา","บัวคำ  ใจหล้า","จันทะหวิน  พันทะวง","กัว  มัว","เลียน  หน่อแสง","จัน  อินสุพา","บุนจัน  อานุลัก","สม  สิดทิโวหาน","จานที  บุนมี","สี  ไชวุดทิ","ดำ  พมมีลัก","ทองใบ  ขุนอาสา","ติด  อินปันยา","คำหล้า  วิไลจิด","สาทิด  แสงทองคำ","สินทอน  หงวิไช","บุนยัง  สะกุนทอง","สิด  วงวิจิด","อาลุนสัก  แก้วมีไซ","ทอง  หือ","ลุน  บุนสะนั่น","โภ  คำอามาด","หล้า  สุกฤาวอน","คำเวิน  แพงสุลิ","สุลิน  สุกถาวอน","สายฟ้า  ส้อยไชยะ","แสงจะเลิน  ดีวันนา","พานุพอน  สีทะปันยา","แอ  บุนวัดทะนา","กองคำ  พอนสะหวัด"],
-  "ชุด Oparation (B)":["นายพัลลภ สมเด็ด","นายรังสิมันตุ์ เตปา","นายโรจนวิทย์ ศรีมีชัย","ไช  สงคาม","โลง  ปันอินแก้ว","สิน  พมอาสา","บุนช่วง  พมวิไล","หล้า  ทองจัน","เลิด  บัวสาลี","สุพิน  สุกถาวอน","ทิด  หน่อแสง","ติ  ไชยะหาน","จันที  สิดทิโวหาน","บัวแปน  พันทะนิด","เงิน  แก้วพิลา","ลือไช","คำชาย  ปะทุมพอน","สะหวัด  จันทะลังมา","เสิด  ไชมูน","คำมด  ลีมูนแก้ว","บุนแหล้  แสงมะนี","ฟิด  พันทุลัก","สอนเพ็ด  จิดทะวง","ตาบาง  อ่อนสีเมือง","เสิน  วิละมน","เกียงไก  แก้วอุดมไช","คำรู้  คุนสมบัด","น้อย  วงวิจิด","สุนี  มาลาสอน","ทองสี  สีเมือง","ทองคำ  พอนสุพัน","อานุสัก  สีวันไช","เงิน  จันทะวง"],
-  "ชุด Cleaner":["นายทวี  อุดนันท์","นายอภิสิทธิ์  ประกิจรัมย์","คำหมั้น  ไชดวงตา","เชียงจัน  พันทุลัก","สายลม  พมมะสาลี","หุมพัน  บุนสะหมอน","ม่วน  พอนไช","จอนนี่  สิงมะนี","บุนมี  จันทะวอน","สี  พันทุลัก","สูน","กันไช  สุกสมบัด","อ็อดอา  สุกุนทอง","สีลา  สิดทิวงสา","บัวไข  จันตะวอน","มอน  สิดทิวงสา","จินตะหลา  สินพักดี","จัน  ลาดสะกิด","ไว  วิไลสอน","เงิน  แพมะลัน"],
-  "ชุดแม่เมาะ Extra Line":["นายช่างภัทรพงศ์ อินทรัตนพล","นายช่างวีรศักดิ์ วงศ์ระกา","นายชัชวาลย์ สังข์บัวแก้ว","นายอติศักดิ์ คำนา","บุนยู้ จันทะลังมา","คำใส แสงจัน","ต๋อม เพ็ดสีคำ","ทองจัน แก้วจันทะลังสี","สม คำสอนสะหวัน","แก้วจ๋อย","อาเซียน แด้วอำทอน","แสงสะหว่าง สีวิไล","ลือ ท่อ","คำอ้าย แก้วปะเสิด","โอเบ สีเมือง"],
-  "EN : Engineer":["นายช่างจีระพันธ์ สุดพูล","นายช่างศุภวัฒน์ วรรณใหม่","นายช่างอุทัย ทายะรินทร์","นายช่างภัคพล ดวงใย","นายช่างวศิน สินธพ","นายช่างวรวัฒน์ อินทวัน","นายช่างพรสวรรค์ อริแสน","นายช่างวีระพล เทพอาจ","นายช่างพิเชษฐ์พงค์ สวยรูป","นายช่างสิษฐวัศ ปัญญากาศ","นายช่างสุรัตน์ อับดุลเลาะ","นายช่างภัทรพงศ์ อินทรัตนพล","นายช่างวีรศักดิ์ วงศ์ระกา"],
-  "Office CV":["นางสาวอมรรัตน์ ทิพย์บุญมี","วันเพ็ง จันตะวอน","บุญมี พะพิมพา","พัดทะนา พันทุลัก","พิมมะสอน พอนอุดม","แบม แพงจะเลิน","คำไบ แปงแสงแก้ว","คุนแนะ พมทองพะแก้ว","เหลียนไช มาสุวัน","หนูพอน ไชยะสิด"]
-};
+  <!-- HEADER -->
+  <header class="header">
+    <div class="hleft">
+      <!-- SVG Logo: Conveyor Belt Infographic -->
+      <svg width="60" height="60" viewBox="0 0 60 60" fill="none"
+           style="flex-shrink:0;border-radius:14px;border:1px solid rgba(240,124,31,0.4);">
+        <rect width="60" height="60" rx="14" fill="rgba(240,124,31,0.13)"/>
+        <rect x="8" y="26" width="44" height="8" rx="4" fill="#f07c1f" opacity="0.85"/>
+        <line x1="15" y1="26" x2="15" y2="34" stroke="rgba(0,0,0,0.22)" stroke-width="1.2"/>
+        <line x1="22" y1="26" x2="22" y2="34" stroke="rgba(0,0,0,0.22)" stroke-width="1.2"/>
+        <line x1="29" y1="26" x2="29" y2="34" stroke="rgba(0,0,0,0.22)" stroke-width="1.2"/>
+        <line x1="36" y1="26" x2="36" y2="34" stroke="rgba(0,0,0,0.22)" stroke-width="1.2"/>
+        <line x1="43" y1="26" x2="43" y2="34" stroke="rgba(0,0,0,0.22)" stroke-width="1.2"/>
+        <circle cx="12" cy="30" r="7.5" fill="#0d0f14" stroke="#f07c1f" stroke-width="2"/>
+        <circle cx="12" cy="30" r="3"   fill="#f07c1f" opacity="0.65"/>
+        <circle cx="12" cy="30" r="1"   fill="#f07c1f"/>
+        <circle cx="48" cy="30" r="7.5" fill="#0d0f14" stroke="#f07c1f" stroke-width="2"/>
+        <circle cx="48" cy="30" r="3"   fill="#f07c1f" opacity="0.65"/>
+        <circle cx="48" cy="30" r="1"   fill="#f07c1f"/>
+        <rect x="22" y="17" width="11" height="9" rx="1.5" fill="#3b9ede" opacity="0.92"/>
+        <line x1="27.5" y1="17" x2="27.5" y2="26" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+        <line x1="22"   y1="21.5" x2="33" y2="21.5" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+        <polyline points="37,20 42,22.5 37,25" fill="none" stroke="#f07c1f"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+        <line x1="20" y1="34" x2="18" y2="42" stroke="rgba(240,124,31,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="40" y1="34" x2="42" y2="42" stroke="rgba(240,124,31,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="15" y1="42" x2="45" y2="42" stroke="rgba(240,124,31,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
 
-let selFiles = [];
+      <div class="htitle">
+        <h1>Conveyor Belt <span>Dashboard</span></h1>
+        <p>Italianthai Hongsa</p>
+      </div>
+    </div>
 
-// drag & drop
-const dz = document.getElementById('dropZone');
-dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('drag-over')});
-dz.addEventListener('dragleave', ()=>dz.classList.remove('drag-over'));
-dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('drag-over');handleFiles(e.dataTransfer.files)});
+    <div class="hright">
+      <div class="sinfo">
+        <div class="sl">Last updated</div>
+        <div class="sv" id="lastSync">—</div>
+      </div>
+      <button class="rbtn" id="btnRefresh" onclick="loadData()">
+        <svg class="rico" width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </header>
 
-function handleFiles(files){
-  Array.from(files).forEach(f=>{
-    if(!['image/png','image/jpeg'].includes(f.type)){toast('ไฟล์ต้องเป็น PNG หรือ JPG เท่านั้น','err');return}
-    if(f.size>5*1024*1024){toast('ไฟล์ '+f.name+' เกิน 5MB','err');return}
-    const idx=selFiles.length; selFiles.push(f);
-    const r=new FileReader();
-    r.onload=e=>addPrev(e.target.result,idx);
-    r.readAsDataURL(f);
-  });
-}
-function addPrev(src,idx){
-  const g=document.getElementById('prevGrid');
-  const d=document.createElement('div');
-  d.className='prev-item';d.dataset.idx=idx;
-  d.innerHTML=`<img src="${src}"><button class="rm" onclick="rmFile(${idx})">✕</button>`;
-  g.appendChild(d);
-}
-function rmFile(idx){selFiles[idx]=null;document.querySelector(`.prev-item[data-idx="${idx}"]`)?.remove()}
+  <!-- Connection status -->
+  <div class="statusbar">
+    <div class="sdot" id="sdot"></div>
+    <span id="stxt">กำลังเชื่อมต่อ...</span>
+  </div>
 
-// reporter dropdown
-document.getElementById('workSet').addEventListener('change',function(){
-  const sel=document.getElementById('reporter');
-  sel.innerHTML='<option value="">— เลือกผู้รายงาน —</option>';
-  (reporterData[this.value]||[]).forEach(n=>{
-    const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
-  });
-  sel.disabled=!this.value;
-});
+  <!-- Loading / Error states -->
+  <div id="lscreen" class="lscreen">
+    <div class="loader"></div>
+    <p>กำลังโหลดข้อมูลจาก Google Sheets...</p>
+  </div>
+  <div id="escreen" class="errscreen">
+    <h3>⚠ โหลดข้อมูลไม่สำเร็จ</h3>
+    <pre id="emsg"></pre>
+  </div>
 
-function doPreview(){
-  const ws=document.getElementById('workSet').value;
-  const rp=document.getElementById('reporter').value;
-  const jt=document.getElementById('jobType').value;
-  const lc=document.getElementById('location').value;
-  const st=document.getElementById('startDateTime').value;
-  const en=document.getElementById('endDateTime').value;
-  const dt=document.getElementById('detail').value.trim();
-  const imgs=selFiles.filter(Boolean);
+  <!-- ── MAIN CONTENT (hidden until data loads) ── -->
+  <div id="main" style="display:none">
 
-  if(!ws){toast('กรุณาเลือกชุดปฏิบัติงาน','err');return}
-  if(!rp){toast('กรุณาเลือกผู้รายงาน','err');return}
-  if(!jt){toast('กรุณาเลือกประเภทงาน','err');return}
-  if(!lc){toast('กรุณาเลือกสถานที่','err');return}
-  if(!st){toast('กรุณาเลือกเวลาเริ่ม','err');return}
-  if(!en){toast('กรุณาเลือกเวลาสิ้นสุด','err');return}
-  if(jt!=='งานซ่อมฟัน BWE'&&!dt){toast('กรุณากรอกรายละเอียดงาน','err');return}
-  if(imgs.length===0){toast('กรุณาแนบรูปภาพอย่างน้อย 1 ภาพ','err');return}
+    <!-- SECTION 1: Overview metrics -->
+    <div class="section-label">ภาพรวมการจัดซื้อ</div>
+    <div class="mgrid3" id="mgrid"></div>
 
-  const rows=[
-    ['ชุดปฏิบัติงาน',ws],['ผู้รายงาน',rp],['ประเภทงาน',jt],['สถานที่',lc],
-    ['เวลาเริ่ม',st.replace('T',' ')],['เวลาสิ้นสุด',en.replace('T',' ')],
-    ['รายละเอียด',dt||'(งานซ่อมฟัน BWE)'],['จำนวนรูป',imgs.length+' ไฟล์'],
-  ];
-  document.getElementById('ovRows').innerHTML=rows.map(([k,v])=>
-    `<div class="ov-row"><span class="ov-key">${k}</span><span class="ov-val">${v}</span></div>`
-  ).join('');
-  document.getElementById('overlay').classList.add('show');
-}
+    <!-- SECTION 2: Project vs Normal comparison -->
+    <div class="section-label">เปรียบเทียบเริ่มโครงการ (2014) vs. สั่งซื้อปกติ (2015+)</div>
+    <div class="row2" style="margin-bottom:16px;">
+      <div class="panel" id="compPanel2200"></div>
+      <div class="panel" id="compPanel1800"></div>
+    </div>
 
-function closeOv(){document.getElementById('overlay').classList.remove('show')}
+    <!-- SECTION 3: Belt analysis with selector + project toggle -->
+    <div class="section-label">วิเคราะห์แยกตามชนิดสายพาน</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+      <div class="belt-selector" id="beltSelector" style="margin-bottom:0;flex:1;">
+        <span class="belt-selector-label">เลือกสายพาน :</span>
+        <!-- Belt buttons injected by buildBeltSelector() in app.js -->
+      </div>
+      <button class="proj-toggle active" id="btnProjToggle" onclick="toggleProject()">
+        <span class="toggle-dot"></span>
+        <span id="projToggleLabel">รวมเริ่มโครงการ (2014)</span>
+      </button>
+    </div>
 
-async function doSubmit(){
-  closeOv();
-  const btn=document.getElementById('submitBtn');
-  btn.disabled=true;btn.classList.add('loading');
-  document.getElementById('smsg').textContent='กำลังเตรียมข้อมูล...';
+    <!-- Belt charts: Bar + Cumulative Line -->
+    <div class="row2">
+      <div class="panel">
+        <div class="ph">
+          <div class="ph-left">
+            <div class="ptitle" id="beltChartTitle1">ความยาวที่สั่งซื้อ + สะสม</div>
+            <div class="psub"   id="beltChartSub1">แท่ง = แต่ละปี · เส้น = สะสม</div>
+          </div>
+          <div class="pbadge">BAR + LINE</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="cBeltLen" role="img" aria-label="Belt length by year with cumulative line">Length</canvas>
+        </div>
+        <div class="legend" id="lBeltLen"></div>
+      </div>
+      <div class="panel">
+        <div class="ph">
+          <div class="ph-left">
+            <div class="ptitle" id="beltChartTitle2">มูลค่าที่สั่งซื้อ + สะสม</div>
+            <div class="psub"   id="beltChartSub2">แท่ง = แต่ละปี · เส้น = สะสม</div>
+          </div>
+          <div class="pbadge">BAR + LINE</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="cBeltVal" role="img" aria-label="Belt value by year with cumulative line">Value</canvas>
+        </div>
+        <div class="legend" id="lBeltVal"></div>
+      </div>
+    </div>
 
-  // เปิด popup ก่อน (ต้องเรียกตรงๆ ใน user gesture)
-  const popup=window.open(SCRIPT_URL,'ithForm','width=1000,height=850,scrollbars=yes,resizable=yes');
-  if(!popup){
-    toast('Browser บล็อก Popup — กรุณาอนุญาต Popup แล้วลองใหม่','err');
-    btn.disabled=false;btn.classList.remove('loading');
-    document.getElementById('smsg').textContent='พร้อมส่งข้อมูล';
-    return;
-  }
+    <!-- SECTION 4: Full data table -->
+    <div class="section-label">ข้อมูลทั้งหมด</div>
+    <div class="fsect">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#545968" stroke-width="2">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+      </svg>
+      <span class="flbl">Filter</span>
+      <div class="fdiv"></div>
+      <div class="fg"><span class="ftag">ปี</span>      <select id="fY"><option value="">ทั้งหมด</option></select></div>
+      <div class="fg"><span class="ftag">ยี่ห้อ</span>  <select id="fB"><option value="">ทั้งหมด</option></select></div>
+      <div class="fg"><span class="ftag">Type</span>     <select id="fT"><option value="">ทั้งหมด</option></select></div>
+      <div class="fg"><span class="ftag">เครื่องจักร</span><select id="fM"><option value="">ทั้งหมด</option></select></div>
+      <div class="rcount" id="rc"></div>
+    </div>
+    <div class="twrap">
+      <div class="tscroll">
+        <table>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
 
-  document.getElementById('smsg').textContent='กำลังโหลดหน้า Apps Script...';
+  </div><!-- /main -->
+</div><!-- /app -->
 
-  // encode รูป
-  const imgs=selFiles.filter(Boolean);
-  const fileArr=[];
-  for(const f of imgs){
-    const b64=await new Promise((res,rej)=>{
-      const r=new FileReader();
-      r.onload=()=>res(r.result.split(',')[1]);
-      r.onerror=rej;
-      r.readAsDataURL(f);
-    });
-    fileArr.push({name:f.name,type:f.type,data:b64});
-  }
 
-  const payload={
-    workSet:   document.getElementById('workSet').value,
-    reporter:  document.getElementById('reporter').value,
-    jobType:   document.getElementById('jobType').value,
-    location:  document.getElementById('location').value,
-    startDateTime: document.getElementById('startDateTime').value,
-    endDateTime:   document.getElementById('endDateTime').value,
-    detail:    document.getElementById('detail').value,
-    files:     fileArr,
-    uniqueToken:'TOKEN-'+Date.now()+'-'+Math.random()
-  };
+<!-- ── SCRIPTS — load auth first, then app ── -->
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
 
-  // ส่ง postMessage ซ้ำๆ จนกว่า popup จะพร้อม (หรือ timeout)
-  let sent=false;
-  let tries=0;
-  const iv=setInterval(()=>{
-    tries++;
-    try{ popup.postMessage({type:'ITH_AUTOFILL',payload},'*'); }catch(e){}
-    if(tries>=40){ // 20 วินาที
-      clearInterval(iv);
-      if(!sent){
-        toast('เปิดหน้า Apps Script แล้ว — กรอกข้อมูลในหน้านั้นด้วยตนเองครับ','err');
-        document.getElementById('smsg').textContent='เปิดหน้า Apps Script แล้ว';
-        btn.disabled=false;btn.classList.remove('loading');
-      }
-    }
-  },500);
-
-  // รับสัญญาณว่า popup กรอกข้อมูลสำเร็จ
-  window.addEventListener('message',function onMsg(e){
-    if(e.data?.type==='ITH_FILLED'){
-      clearInterval(iv); sent=true;
-      toast('กรอกข้อมูลในหน้า Apps Script สำเร็จ — กด "ส่งรายงาน" ในหน้านั้นได้เลย','ok');
-      document.getElementById('smsg').textContent='Auto-fill สำเร็จ ✓ — รอกด ส่งรายงาน ในหน้า Apps Script';
-      btn.disabled=false;btn.classList.remove('loading');
-      window.removeEventListener('message',onMsg);
-    }
-  });
-}
-
-function toast(msg,type='ok'){
-  const t=document.getElementById('toast');
-  t.textContent=(type==='ok'?'✓  ':'✕  ')+msg;
-  t.className='toast '+type+' show';
-  setTimeout(()=>t.classList.remove('show'),5000);
-}
-</script>
 </body>
 </html>
